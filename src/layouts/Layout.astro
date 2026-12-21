@@ -5,7 +5,20 @@ import Footer from "./_Footer.svelte";
 import HyperDark from "../components/HyperDark/HyperDark.svelte";
 import ChromeNotification from "./_ChromeNotification.svelte";
 
-const { title } = Astro.props;
+const { title, description, article } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site).href;
+const image = article?.image && new URL(article.image, Astro.site).href;
+const post = article && {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  mainEntityOfPage: canonical,
+  headline: title,
+  description,
+  image,
+  author: { "@type": "Person", name: "Wei Li", url: Astro.site?.href },
+  datePublished: article.published,
+  dateModified: article.modified,
+};
 ---
 
 <html lang="en">
@@ -13,7 +26,21 @@ const { title } = Astro.props;
     <title>{title}</title>
 
     <meta charset="UTF-8" />
-    <meta name="description" content="Wei Li's Homepage built from Astronot!" />
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:url" content={canonical} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    {post && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(post).replace(/</g, "\\u003c")}
+      />
+    )}
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />

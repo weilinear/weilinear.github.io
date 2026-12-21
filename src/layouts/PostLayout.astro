@@ -28,7 +28,9 @@ if (frontmatter?.cover) {
     : "";
 }
 
-const dateStr = new Date(frontmatter.publish_date).toLocaleString("en-US", {
+const published = frontmatter.publish_date || frontmatter.created_time;
+const dateStr = new Date(published).toLocaleString("en-US", {
+  timeZone: "UTC",
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -151,7 +153,15 @@ const dateStr = new Date(frontmatter.publish_date).toLocaleString("en-US", {
   }
 </style>
 
-<Layout title={frontmatter.title}>
+<Layout
+  title={frontmatter.title}
+  description={frontmatter.description?.trim() || undefined}
+  article={{
+    image: optimizedDesktopCoverImage?.src,
+    published,
+    modified: frontmatter.last_edited_time,
+  }}
+>
   <div
     class="parallax-image-header"
     style={`view-transition-name: cover-image-${frontmatter.id}; display:block;`}
@@ -201,7 +211,7 @@ const dateStr = new Date(frontmatter.publish_date).toLocaleString("en-US", {
                       <p class="text-base text-gray-500 dark:text-gray-400">
                         <time
                           pubdate
-                          datetime={frontmatter.created_time}
+                          datetime={published}
                           title={dateStr}
                         >
                           {dateStr}
@@ -220,7 +230,7 @@ const dateStr = new Date(frontmatter.publish_date).toLocaleString("en-US", {
                       <p class="text-lg text-gray-500 dark:text-gray-400">
                         <time
                           pubdate
-                          datetime={frontmatter.created_time}
+                          datetime={published}
                           title={dateStr}
                         >
                           {dateStr}
@@ -233,7 +243,7 @@ const dateStr = new Date(frontmatter.publish_date).toLocaleString("en-US", {
                     <p class="post-date text-base text-gray-500 dark:text-gray-400">
                       <time
                         pubdate
-                        datetime={frontmatter.created_time}
+                        datetime={published}
                         title={dateStr}
                       >
                         {dateStr}

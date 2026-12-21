@@ -303,7 +303,7 @@ const tagsList = posts.reduce((acc, post) => {
   }
 </style>
 
-<Layout title="Blog">
+<Layout title="Wei Li’s Blog" description="Build logs, experiments and notes from Wei Li on AI agents, software engineering, hardware and investing.">
   <main class="">
     <section class="">
       <div
@@ -398,7 +398,7 @@ const tagsList = posts.reduce((acc, post) => {
 
                 return (
                   <a
-                    href={`/${POSTS_PATH}/${post.frontmatter.slug}`}
+                    href={`/${POSTS_PATH}/${post.frontmatter.slug}/`}
                     class={
                       "post-link-container contents " +
                       post.frontmatter.tags

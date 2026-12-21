@@ -40,13 +40,12 @@ export async function syncNotionContent({ isPublishedOnly = false } = {}) {
   const pages = results.map((page) => {
     const { properties, cover, created_time, last_edited_time, icon, archived } = page;
     
-    // Safety check for title
-    const titleObj = properties.title?.title?.[0];
-    const title = titleObj ? titleObj.plain_text : "Untitled";
-    
-    // Safety check for slug
-    const slugObj = properties.slug?.rich_text?.[0];
-    const slug = slugObj ? slugObj.plain_text : sanitizeUrl(title);
+    // A pinned slug keeps published links working when the title changes.
+    const titleParts = properties.title?.title || [];
+    const title = titleParts.map(t => t.plain_text).join('') || 'Untitled';
+    const pinned = properties.slug?.rich_text?.map(t => t.plain_text).join('').trim();
+    // Older links were generated from the first rich-text span only.
+    const slug = sanitizeUrl(pinned || titleParts[0]?.plain_text || title);
 
     return {
       id: page.id,
@@ -60,7 +59,7 @@ export async function syncNotionContent({ isPublishedOnly = false } = {}) {
       archived,
       status: properties?.status?.select?.name,
       publish_date: properties?.publish_date?.date?.start,
-      description: properties?.description?.rich_text?.[0]?.plain_text,
+      description: properties.description?.rich_text?.map(t => t.plain_text).join(''),
       slug,
     };
   });
@@ -91,7 +90,7 @@ export async function syncNotionContent({ isPublishedOnly = false } = {}) {
 layout: "../../layouts/PostLayout.astro"
 id: "${page.id}"
 slug: "${page.slug}"
-title: "${page.title}"
+title: ${JSON.stringify(page.title)}
 cover: "${coverFileName}"
 tags: ${JSON.stringify(page.tags)}
 created_time: ${page.created_time}
@@ -100,7 +99,7 @@ icon: ${JSON.stringify(page.icon)}
 archived: ${page.archived}
 status: "${page.status}"
 publish_date: ${page.publish_date ? page.publish_date : false}
-description: "${page.description === 'undefined' ? '' : (page.description || '')}"
+description: ${JSON.stringify(page.description === 'undefined' ? '' : (page.description || ''))}
 reading_time: "${estimatedReadingTime}"
 ---
 import Image from '../../components/Image.astro';

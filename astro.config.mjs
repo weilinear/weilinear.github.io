@@ -7,6 +7,7 @@ import remarkMath from 'remark-math';
 import rehypeMathjax from 'rehype-mathjax';
 
 export default defineConfig({
+  site: 'https://blog.weili.me',
   integrations: [react(), tailwind(), mdx(), svelte()],
   image: {
     remotePatterns: [{
